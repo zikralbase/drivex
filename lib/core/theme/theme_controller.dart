@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Holds the current theme mode and lets any widget toggle it.
 /// We start with a simple ValueNotifier; easy to migrate to Riverpod later.

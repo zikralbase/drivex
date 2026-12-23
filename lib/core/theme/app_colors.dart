@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// DriveX brand color palette.
 /// Every color in the app comes from here — never hardcode a color in a screen.
