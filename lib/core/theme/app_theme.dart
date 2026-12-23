@@ -167,45 +167,46 @@ class AppTheme {
   }
 
   /// Builds our typography using Poppins (headings) + Inter (body).
+  /// NOTE: Uses GoogleFonts single-style API to avoid the material_ui
+  /// TextTheme type conflict in Flutter 3.50+.
   static TextTheme _buildTextTheme(
     TextTheme base, {
     required Color primary,
     required Color secondary,
   }) {
-    final inter = GoogleFonts.interTextTheme(base).apply(
-      bodyColor: primary,
-      displayColor: primary,
-    );
-    final poppins = GoogleFonts.poppinsTextTheme(base).apply(
-      bodyColor: primary,
-      displayColor: primary,
-    );
-
-    return inter.copyWith(
-      displayLarge: poppins.displayLarge?.copyWith(
+    return base.copyWith(
+      displayLarge: GoogleFonts.poppins(
         fontSize: 32,
         fontWeight: FontWeight.w700,
+        color: primary,
       ),
-      headlineMedium: poppins.headlineMedium?.copyWith(
+      headlineMedium: GoogleFonts.poppins(
         fontSize: 24,
         fontWeight: FontWeight.w600,
+        color: primary,
       ),
-      titleLarge: poppins.titleLarge?.copyWith(
+      titleLarge: GoogleFonts.poppins(
         fontSize: 20,
         fontWeight: FontWeight.w600,
+        color: primary,
       ),
-      titleMedium: inter.titleMedium?.copyWith(
+      titleMedium: GoogleFonts.inter(
         fontSize: 16,
         fontWeight: FontWeight.w600,
+        color: primary,
       ),
-      bodyLarge: inter.bodyLarge?.copyWith(fontSize: 16),
-      bodyMedium: inter.bodyMedium?.copyWith(
+      bodyLarge: GoogleFonts.inter(
+        fontSize: 16,
+        color: primary,
+      ),
+      bodyMedium: GoogleFonts.inter(
         fontSize: 14,
         color: secondary,
       ),
-      labelLarge: inter.labelLarge?.copyWith(
+      labelLarge: GoogleFonts.inter(
         fontSize: 14,
         fontWeight: FontWeight.w600,
+        color: primary,
       ),
     );
   }
