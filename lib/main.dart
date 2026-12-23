@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:drivex/core/constants/app_spacing.dart';
 import 'package:drivex/core/theme/app_colors.dart';
 import 'package:drivex/core/theme/app_theme.dart';
@@ -116,8 +116,7 @@ class WidgetShowcasePage extends StatelessWidget {
                     children: [
                       Text('Toyota Camry',
                           style: theme.textTheme.titleMedium),
-                      Text('$45 / day',
-                          style: theme.textTheme.bodyMedium),
+                      Text('\$45 / day', style: theme.textTheme.bodyMedium),
                     ],
                   ),
                 ),
