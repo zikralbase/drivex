@@ -15,89 +15,95 @@ import 'package:drivex/features/chat/chat_page.dart';
 import 'package:drivex/features/profile/profile_page.dart';
 import 'package:drivex/features/splash/splash_page.dart';
 
-final GoRouter appRouter = GoRouter(
-  initialLocation: AppRoutes.splash,
-  redirect: (context, state) async {
-    final loggedIn = AuthService.isLoggedIn;
-    final location = state.matchedLocation;
-    final isAuthRoute = location == AppRoutes.login ||
-        location == AppRoutes.signup ||
-        location == AppRoutes.forgotPassword;
-    final isSplash = location == AppRoutes.splash;
+GoRouter? _router;
 
-    // Still on splash - let the splash page handle its own navigation
-    if (isSplash) return null;
+/// Lazily-built router so Supabase is initialized (in main) before this is created.
+GoRouter get appRouter {
+  _router ??= GoRouter(
+    initialLocation: AppRoutes.splash,
+    redirect: (context, state) async {
+      final loggedIn = AuthService.isLoggedIn;
+      final location = state.matchedLocation;
+      final isAuthRoute = location == AppRoutes.login ||
+          location == AppRoutes.signup ||
+          location == AppRoutes.forgotPassword;
+      final isSplash = location == AppRoutes.splash;
 
-    // Not logged in and not on an auth page -> go to login
-    if (!loggedIn && !isAuthRoute) return AppRoutes.login;
+      // Still on splash - let the splash page handle its own navigation
+      if (isSplash) return null;
 
-    // Logged in and on an auth page -> go home
-    if (loggedIn && isAuthRoute) return AppRoutes.home;
+      // Not logged in and not on an auth page -> go to login
+      if (!loggedIn && !isAuthRoute) return AppRoutes.login;
 
-    return null;
-  },
-  refreshListenable: _AuthRefreshNotifier(),
-  routes: [
-    GoRoute(
-      path: AppRoutes.splash,
-      builder: (context, state) => const SplashPage(),
-    ),
-    GoRoute(
-      path: AppRoutes.login,
-      builder: (context, state) => const LoginPage(),
-    ),
-    GoRoute(
-      path: AppRoutes.signup,
-      builder: (context, state) => const SignupPage(),
-    ),
-    GoRoute(
-      path: AppRoutes.forgotPassword,
-      builder: (context, state) => const ForgotPasswordPage(),
-    ),
-    StatefulShellRoute.indexedStack(
-      builder: (context, state, navigationShell) =>
-          AppShell(navigationShell: navigationShell),
-      branches: [
-        StatefulShellBranch(routes: [
-          GoRoute(
-            path: AppRoutes.home,
-            builder: (context, state) => const HomePage(),
-          ),
-        ]),
-        StatefulShellBranch(routes: [
-          GoRoute(
-            path: AppRoutes.vehicles,
-            builder: (context, state) => const VehiclesPage(),
-          ),
-        ]),
-        StatefulShellBranch(routes: [
-          GoRoute(
-            path: AppRoutes.bookings,
-            builder: (context, state) => const BookingsPage(),
-          ),
-        ]),
-        StatefulShellBranch(routes: [
-          GoRoute(
-            path: AppRoutes.favorites,
-            builder: (context, state) => const FavoritesPage(),
-          ),
-        ]),
-        StatefulShellBranch(routes: [
-          GoRoute(
-            path: AppRoutes.chat,
-            builder: (context, state) => const ChatPage(),
-          ),
-        ]),
-        StatefulShellBranch(routes: [
-          GoRoute(
-            path: AppRoutes.profile,
-            builder: (context, state) => const ProfilePage(),
-          ),
-        ]),
-      ],
-    ),
-  ],
-);
+      // Logged in and on an auth page -> go home
+      if (loggedIn && isAuthRoute) return AppRoutes.home;
+
+      return null;
+    },
+    refreshListenable: _AuthRefreshNotifier(),
+    routes: [
+      GoRoute(
+        path: AppRoutes.splash,
+        builder: (context, state) => const SplashPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.login,
+        builder: (context, state) => const LoginPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.signup,
+        builder: (context, state) => const SignupPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.forgotPassword,
+        builder: (context, state) => const ForgotPasswordPage(),
+      ),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) =>
+            AppShell(navigationShell: navigationShell),
+        branches: [
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: AppRoutes.home,
+              builder: (context, state) => const HomePage(),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: AppRoutes.vehicles,
+              builder: (context, state) => const VehiclesPage(),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: AppRoutes.bookings,
+              builder: (context, state) => const BookingsPage(),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: AppRoutes.favorites,
+              builder: (context, state) => const FavoritesPage(),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: AppRoutes.chat,
+              builder: (context, state) => const ChatPage(),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: AppRoutes.profile,
+              builder: (context, state) => const ProfilePage(),
+            ),
+          ]),
+        ],
+      ),
+    ],
+  );
+  return _router!;
+}
 
 /// Listens to auth state changes so go_router re-runs redirect on login/logout.
 class _AuthRefreshNotifier extends ChangeNotifier {
