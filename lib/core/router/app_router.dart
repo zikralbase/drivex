@@ -1,3 +1,4 @@
+import 'package:drivex/features/vehicles/presentation/vehicle_details_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -58,9 +59,15 @@ GoRouter get appRouter {
         path: AppRoutes.forgotPassword,
         builder: (context, state) => const ForgotPasswordPage(),
       ),
-      StatefulShellRoute.indexedStack(
+      GoRoute(
+      path: '${AppRoutes.vehicles}/:id',
+      builder: (context, state) =>
+          VehicleDetailsPage(vehicleId: state.pathParameters['id']!),
+      ),
+       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             AppShell(navigationShell: navigationShell),
+            
         branches: [
           StatefulShellBranch(routes: [
             GoRoute(
@@ -69,11 +76,11 @@ GoRouter get appRouter {
             ),
           ]),
           StatefulShellBranch(routes: [
-            GoRoute(
-              path: AppRoutes.vehicles,
-              builder: (context, state) => const VehiclesPage(),
-            ),
-          ]),
+          GoRoute(
+            path: AppRoutes.vehicles,
+            builder: (context, state) => const VehiclesPage(),
+          ),
+        ]),
           StatefulShellBranch(routes: [
             GoRoute(
               path: AppRoutes.bookings,

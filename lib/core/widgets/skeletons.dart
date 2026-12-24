@@ -68,7 +68,7 @@ class VehicleGridSkeleton extends StatelessWidget {
         crossAxisSpacing: 16,
         childAspectRatio: 0.78,
       ),
-      itemBuilder: (_, __) => const VehicleCardSkeleton(),
+      itemBuilder: (context, index) => const VehicleCardSkeleton(),
     );
   }
 }
