@@ -19,6 +19,8 @@ class _SplashPageState extends State<SplashPage> {
     super.initState();
     _timer = Timer(const Duration(milliseconds: 800), () {
       if (!mounted) return;
+      // Only navigate if a GoRouter is present (it's absent in isolated widget tests).
+      if (GoRouter.maybeOf(context) == null) return;
       context.go(
         AuthService.isLoggedIn ? AppRoutes.home : AppRoutes.login,
       );

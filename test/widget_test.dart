@@ -14,7 +14,8 @@ void main() {
 
     expect(find.text('DriveX'), findsOneWidget);
 
-    // Let the splash timer (800ms) finish so no pending timers remain.
+    // Let the 800ms timer fire. Because there is no GoRouter in this test,
+    // the timer exits early and never calls AuthService/Supabase.
     await tester.pump(const Duration(seconds: 1));
   });
 }
