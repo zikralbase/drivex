@@ -22,6 +22,8 @@ class DriveXApp extends StatelessWidget {
           darkTheme: AppTheme.dark,
           themeMode: mode,
           routerConfig: appRouter,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          supportedLocales: const [Locale('en')],
         );
       },
     );
