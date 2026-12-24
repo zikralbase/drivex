@@ -24,7 +24,6 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final effectiveOnPressed = isLoading ? null : onPressed;
 
     final child = isLoading
