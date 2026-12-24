@@ -33,7 +33,6 @@ class VehicleCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Image + favorite button
             Stack(
               children: [
                 AspectRatio(
@@ -44,12 +43,12 @@ class VehicleCard extends StatelessWidget {
                           child: CachedNetworkImage(
                             imageUrl: vehicle.primaryImage!,
                             fit: BoxFit.cover,
-                            placeholder: (_, __) => Container(
+                            placeholder: (context, url) => Container(
                               color: isDark
                                   ? AppColors.darkSurfaceVariant
                                   : AppColors.lightSurfaceVariant,
                             ),
-                            errorWidget: (_, __, ___) => Container(
+                            errorWidget: (context, url, error) => Container(
                               color: isDark
                                   ? AppColors.darkSurfaceVariant
                                   : AppColors.lightSurfaceVariant,
@@ -68,7 +67,6 @@ class VehicleCard extends StatelessWidget {
                           ),
                         ),
                 ),
-                // Favorite heart
                 Positioned(
                   top: 8,
                   right: 8,
@@ -82,16 +80,13 @@ class VehicleCard extends StatelessWidget {
                         padding: const EdgeInsets.all(8),
                         child: Icon(
                           isFavorite ? Icons.favorite : Icons.favorite_border,
-                          color: isFavorite
-                              ? AppColors.error
-                              : Colors.white,
+                          color: isFavorite ? AppColors.error : Colors.white,
                           size: 20,
                         ),
                       ),
                     ),
                   ),
                 ),
-                // Type badge
                 Positioned(
                   top: 8,
                   left: 8,
@@ -114,8 +109,6 @@ class VehicleCard extends StatelessWidget {
                 ),
               ],
             ),
-
-            // Details
             Padding(
               padding: const EdgeInsets.all(AppSpacing.md),
               child: Column(
@@ -133,8 +126,6 @@ class VehicleCard extends StatelessWidget {
                     style: theme.textTheme.bodyMedium,
                   ),
                   const SizedBox(height: AppSpacing.sm),
-
-                  // Spec chips
                   Wrap(
                     spacing: 6,
                     runSpacing: 6,
@@ -150,8 +141,6 @@ class VehicleCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: AppSpacing.sm),
-
-                  // Price
                   Row(
                     children: [
                       Text(
