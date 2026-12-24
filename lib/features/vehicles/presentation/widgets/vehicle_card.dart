@@ -1,27 +1,45 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:drivex/core/constants/app_spacing.dart';
 import 'package:drivex/core/router/app_routes.dart';
 import 'package:drivex/core/theme/app_colors.dart';
+import 'package:drivex/features/favorites/data/favorites_repository.dart';
+import 'package:drivex/features/favorites/providers/favorites_providers.dart';
 import 'package:drivex/features/vehicles/data/vehicle.dart';
 
-class VehicleCard extends StatelessWidget {
-  const VehicleCard({
-    super.key,
-    required this.vehicle,
-    this.isFavorite = false,
-    this.onFavoriteTap,
-  });
+class VehicleCard extends ConsumerStatefulWidget {
+  const VehicleCard({super.key, required this.vehicle});
 
   final Vehicle vehicle;
-  final bool isFavorite;
-  final VoidCallback? onFavoriteTap;
+
+  @override
+  ConsumerState<VehicleCard> createState() => _VehicleCardState();
+}
+
+class _VehicleCardState extends ConsumerState<VehicleCard> {
+  bool _busy = false;
+
+  Future<void> _toggleFavorite() async {
+    if (_busy) return;
+    _busy = true;
+    try {
+      await FavoritesRepository.toggle(widget.vehicle.id);
+      ref.invalidate(favoriteIdsProvider);
+    } finally {
+      _busy = false;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final vehicle = widget.vehicle;
+
+    final favoriteIds = ref.watch(favoriteIdsProvider).value ?? <String>{};
+    final isFavorite = favoriteIds.contains(vehicle.id);
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -75,7 +93,7 @@ class VehicleCard extends StatelessWidget {
                     shape: const CircleBorder(),
                     child: InkWell(
                       customBorder: const CircleBorder(),
-                      onTap: onFavoriteTap,
+                      onTap: _toggleFavorite,
                       child: Padding(
                         padding: const EdgeInsets.all(8),
                         child: Icon(
