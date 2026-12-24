@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:drivex/core/constants/app_spacing.dart';
 import 'package:drivex/core/router/app_routes.dart';
 import 'package:drivex/core/theme/theme_controller.dart';
-import 'package:drivex/core/widgets/app_button.dart';
 import 'package:drivex/features/auth/data/auth_service.dart';
 
 class ProfilePage extends StatelessWidget {
