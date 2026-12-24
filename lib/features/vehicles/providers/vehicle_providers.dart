@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:drivex/features/vehicles/data/vehicle.dart';
 import 'package:drivex/features/vehicles/data/vehicle_repository.dart';
 
-/// Filter state for the vehicles list.
 class VehicleFilters {
   const VehicleFilters({
     this.query = '',
@@ -63,7 +62,6 @@ class VehicleFilters {
   }
 }
 
-/// Modern Riverpod 3 Notifier for filter state.
 class VehicleFiltersNotifier extends Notifier<VehicleFilters> {
   @override
   VehicleFilters build() => const VehicleFilters();
@@ -82,7 +80,6 @@ final vehicleFiltersProvider =
   VehicleFiltersNotifier.new,
 );
 
-/// Async provider that re-fetches whenever filters change.
 final vehiclesProvider = FutureProvider.autoDispose<List<Vehicle>>((ref) async {
   final filters = ref.watch(vehicleFiltersProvider);
   return VehicleRepository.fetchVehicles(
@@ -97,13 +94,11 @@ final vehiclesProvider = FutureProvider.autoDispose<List<Vehicle>>((ref) async {
   );
 });
 
-/// Featured vehicles for the home page.
 final featuredVehiclesProvider =
     FutureProvider.autoDispose<List<Vehicle>>((ref) async {
   return VehicleRepository.fetchFeatured();
 });
 
-/// Single vehicle by id (for details page).
 final vehicleByIdProvider =
     FutureProvider.autoDispose.family<Vehicle?, String>((ref, id) async {
   return VehicleRepository.fetchById(id);
