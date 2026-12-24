@@ -1,9 +1,18 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:drivex/core/config/supabase_config.dart';
 import 'package:drivex/core/router/app_router.dart';
 import 'package:drivex/core/theme/app_theme.dart';
 import 'package:drivex/core/theme/theme_controller.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await Supabase.initialize(
+    url: SupabaseConfig.url,
+    anonKey: SupabaseConfig.anonKey,
+  );
+
   runApp(const DriveXApp());
 }
 
