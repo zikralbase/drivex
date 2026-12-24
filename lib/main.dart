@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:drivex/core/config/supabase_config.dart';
 import 'package:drivex/core/router/app_router.dart';
@@ -13,7 +14,7 @@ Future<void> main() async {
     publishableKey: SupabaseConfig.anonKey,
   );
 
-  runApp(const DriveXApp());
+  runApp(const ProviderScope(child: DriveXApp()));
 }
 
 class DriveXApp extends StatelessWidget {
