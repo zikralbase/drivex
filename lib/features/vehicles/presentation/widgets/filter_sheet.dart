@@ -47,9 +47,7 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
                   TextButton(
                     onPressed: () {
                       setState(() {
-                        _local = const VehicleFilters(
-                          sortBy: 'newest',
-                        );
+                        _local = const VehicleFilters(sortBy: 'newest');
                       });
                     },
                     child: const Text('Reset'),
@@ -164,7 +162,7 @@ class _FilterSheetState extends ConsumerState<FilterSheet> {
               AppButton(
                 label: 'Apply filters',
                 onPressed: () {
-                  ref.read(vehicleFiltersProvider.notifier).state = _local;
+                  ref.read(vehicleFiltersProvider.notifier).update((_) => _local);
                   Navigator.of(context).pop();
                 },
               ),
