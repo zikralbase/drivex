@@ -25,7 +25,6 @@ class _VehiclesPageState extends ConsumerState<VehiclesPage> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final filters = ref.watch(vehicleFiltersProvider);
     final vehiclesAsync = ref.watch(vehiclesProvider);
 
@@ -49,7 +48,6 @@ class _VehiclesPageState extends ConsumerState<VehiclesPage> {
       ),
       body: Column(
         children: [
-          // Search bar
           Padding(
             padding: const EdgeInsets.fromLTRB(
                 AppSpacing.md, 0, AppSpacing.md, AppSpacing.md),
@@ -63,8 +61,9 @@ class _VehiclesPageState extends ConsumerState<VehiclesPage> {
                         icon: const Icon(Icons.close),
                         onPressed: () {
                           _searchCtrl.clear();
-                          ref.read(vehicleFiltersProvider.notifier).state =
-                              filters.copyWith(query: '');
+                          ref
+                              .read(vehicleFiltersProvider.notifier)
+                              .update((f) => f.copyWith(query: ''));
                           setState(() {});
                         },
                       )
@@ -72,14 +71,12 @@ class _VehiclesPageState extends ConsumerState<VehiclesPage> {
               ),
               onChanged: (v) {
                 setState(() {});
-                // Debounce-ish: update filter; Postgres query is fast
-                ref.read(vehicleFiltersProvider.notifier).state =
-                    filters.copyWith(query: v);
+                ref
+                    .read(vehicleFiltersProvider.notifier)
+                    .update((f) => f.copyWith(query: v));
               },
             ),
           ),
-
-          // Active filter chips + sort dropdown
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
             child: Row(
@@ -93,40 +90,40 @@ class _VehiclesPageState extends ConsumerState<VehiclesPage> {
                           _ActiveChip(
                             label: filters.type!,
                             onRemove: () {
-                              ref.read(vehicleFiltersProvider.notifier).state =
-                                  filters.copyWith(clearType: true);
+                              ref.read(vehicleFiltersProvider.notifier).update(
+                                  (f) => f.copyWith(clearType: true));
                             },
                           ),
                         if (filters.fuel != null)
                           _ActiveChip(
                             label: filters.fuel!,
                             onRemove: () {
-                              ref.read(vehicleFiltersProvider.notifier).state =
-                                  filters.copyWith(clearFuel: true);
+                              ref.read(vehicleFiltersProvider.notifier).update(
+                                  (f) => f.copyWith(clearFuel: true));
                             },
                           ),
                         if (filters.transmission != null)
                           _ActiveChip(
                             label: filters.transmission!,
                             onRemove: () {
-                              ref.read(vehicleFiltersProvider.notifier).state =
-                                  filters.copyWith(clearTransmission: true);
+                              ref.read(vehicleFiltersProvider.notifier).update(
+                                  (f) => f.copyWith(clearTransmission: true));
                             },
                           ),
                         if (filters.minSeats != null)
                           _ActiveChip(
                             label: '${filters.minSeats}+ seats',
                             onRemove: () {
-                              ref.read(vehicleFiltersProvider.notifier).state =
-                                  filters.copyWith(clearMinSeats: true);
+                              ref.read(vehicleFiltersProvider.notifier).update(
+                                  (f) => f.copyWith(clearMinSeats: true));
                             },
                           ),
                         if (filters.maxPrice != null)
                           _ActiveChip(
                             label: '< \$${filters.maxPrice!.toStringAsFixed(0)}',
                             onRemove: () {
-                              ref.read(vehicleFiltersProvider.notifier).state =
-                                  filters.copyWith(clearMaxPrice: true);
+                              ref.read(vehicleFiltersProvider.notifier).update(
+                                  (f) => f.copyWith(clearMaxPrice: true));
                             },
                           ),
                       ],
@@ -146,18 +143,16 @@ class _VehiclesPageState extends ConsumerState<VehiclesPage> {
                   ],
                   onChanged: (v) {
                     if (v != null) {
-                      ref.read(vehicleFiltersProvider.notifier).state =
-                          filters.copyWith(sortBy: v);
+                      ref
+                          .read(vehicleFiltersProvider.notifier)
+                          .update((f) => f.copyWith(sortBy: v));
                     }
                   },
                 ),
               ],
             ),
           ),
-
           const SizedBox(height: AppSpacing.sm),
-
-          // Grid
           Expanded(
             child: vehiclesAsync.when(
               loading: () => const VehicleGridSkeleton(itemCount: 6),
@@ -173,8 +168,7 @@ class _VehiclesPageState extends ConsumerState<VehiclesPage> {
                     actionLabel: 'Clear all',
                     onAction: () {
                       _searchCtrl.clear();
-                      ref.read(vehicleFiltersProvider.notifier).state =
-                          const VehicleFilters();
+                      ref.read(vehicleFiltersProvider.notifier).reset();
                       setState(() {});
                     },
                   );
