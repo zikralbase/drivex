@@ -59,30 +59,40 @@ final GoRouter appRouter = GoRouter(
           AppShell(navigationShell: navigationShell),
       branches: [
         StatefulShellBranch(routes: [
-          GoRoute(path: AppRoutes.home, builder: (_, __) => const HomePage()),
+          GoRoute(
+            path: AppRoutes.home,
+            builder: (context, state) => const HomePage(),
+          ),
         ]),
         StatefulShellBranch(routes: [
           GoRoute(
-              path: AppRoutes.vehicles,
-              builder: (_, __) => const VehiclesPage()),
+            path: AppRoutes.vehicles,
+            builder: (context, state) => const VehiclesPage(),
+          ),
         ]),
         StatefulShellBranch(routes: [
           GoRoute(
-              path: AppRoutes.bookings,
-              builder: (_, __) => const BookingsPage()),
+            path: AppRoutes.bookings,
+            builder: (context, state) => const BookingsPage(),
+          ),
         ]),
         StatefulShellBranch(routes: [
           GoRoute(
-              path: AppRoutes.favorites,
-              builder: (_, __) => const FavoritesPage()),
-        ]),
-        StatefulShellBranch(routes: [
-          GoRoute(path: AppRoutes.chat, builder: (_, __) => const ChatPage()),
+            path: AppRoutes.favorites,
+            builder: (context, state) => const FavoritesPage(),
+          ),
         ]),
         StatefulShellBranch(routes: [
           GoRoute(
-              path: AppRoutes.profile,
-              builder: (_, __) => const ProfilePage()),
+            path: AppRoutes.chat,
+            builder: (context, state) => const ChatPage(),
+          ),
+        ]),
+        StatefulShellBranch(routes: [
+          GoRoute(
+            path: AppRoutes.profile,
+            builder: (context, state) => const ProfilePage(),
+          ),
         ]),
       ],
     ),
