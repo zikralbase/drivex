@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:drivex/core/constants/app_spacing.dart';
-import 'package:drivex/core/router/app_routes.dart';
+
 
 /// The main shell for customers: bottom nav on phones, navigation rail on wide screens.
 class AppShell extends StatelessWidget {
