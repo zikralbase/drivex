@@ -38,7 +38,7 @@ class Vehicle {
 
   String? get primaryImage => images.isNotEmpty ? images.first : null;
 
-  /// Factory: map a Supabase row (Map<String, dynamic>) to a Vehicle.
+  /// Factory: map a Supabase row (`Map<String, dynamic>`) to a Vehicle.
   factory Vehicle.fromJson(Map<String, dynamic> json) {
     return Vehicle(
       id: json['id'] as String,
