@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:drivex/core/router/app_routes.dart';
+import 'package:drivex/features/auth/data/auth_service.dart';
 
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
@@ -13,9 +14,11 @@ class _SplashPageState extends State<SplashPage> {
   @override
   void initState() {
     super.initState();
-    // In Phase 2, this will check auth state and redirect to /login or /home.
     Future.delayed(const Duration(milliseconds: 800), () {
-      if (mounted) context.go(AppRoutes.home);
+      if (!mounted) return;
+      context.go(
+        AuthService.isLoggedIn ? AppRoutes.home : AppRoutes.login,
+      );
     });
   }
 
