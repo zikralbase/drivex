@@ -21,14 +21,12 @@ class HomePage extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.md),
           children: [
-            // Greeting
             Text('Welcome back 👋', style: theme.textTheme.bodyMedium),
             const SizedBox(height: 4),
             Text('Find your next ride 🚗',
                 style: theme.textTheme.headlineMedium),
             const SizedBox(height: AppSpacing.lg),
 
-            // Quick search card
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(AppSpacing.md),
@@ -74,8 +72,9 @@ class HomePage extends ConsumerWidget {
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: 3,
-                  separatorBuilder: (_, __) => const SizedBox(width: 12),
-                  itemBuilder: (_, __) => const SizedBox(
+                  separatorBuilder: (context, index) =>
+                      const SizedBox(width: 12),
+                  itemBuilder: (context, index) => const SizedBox(
                     width: 220,
                     child: VehicleCardSkeleton(),
                   ),
@@ -97,10 +96,11 @@ class HomePage extends ConsumerWidget {
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     itemCount: vehicles.length,
-                    separatorBuilder: (_, __) => const SizedBox(width: 12),
-                    itemBuilder: (_, i) => SizedBox(
+                    separatorBuilder: (context, index) =>
+                        const SizedBox(width: 12),
+                    itemBuilder: (context, index) => SizedBox(
                       width: 220,
-                      child: VehicleCard(vehicle: vehicles[i]),
+                      child: VehicleCard(vehicle: vehicles[index]),
                     ),
                   ),
                 );
