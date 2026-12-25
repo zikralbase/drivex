@@ -5,6 +5,7 @@ import 'package:drivex/core/constants/app_spacing.dart';
 import 'package:drivex/core/theme/app_colors.dart';
 import 'package:drivex/core/widgets/app_button.dart';
 import 'package:drivex/core/widgets/app_loader.dart';
+import 'package:drivex/features/bookings/presentation/booking_sheet.dart';
 import 'package:drivex/features/favorites/data/favorites_repository.dart';
 import 'package:drivex/features/favorites/providers/favorites_providers.dart';
 import 'package:drivex/features/vehicles/data/vehicle.dart';
@@ -312,12 +313,20 @@ class _InfoColumn extends StatelessWidget {
         AppButton(
           label: 'Book now',
           icon: Icons.calendar_month,
-          onPressed: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('🚗 Booking flow comes in Phase 5!'),
-              ),
+          onPressed: () async {
+            final booked = await showModalBottomSheet<bool>(
+              context: context,
+              isScrollControlled: true,
+              showDragHandle: true,
+              builder: (_) => BookingSheet(vehicle: vehicle),
             );
+            if (booked == true && context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Booking created 🎉 Wait for approval'),
+                ),
+              );
+            }
           },
         ),
       ],
