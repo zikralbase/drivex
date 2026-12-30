@@ -46,3 +46,7 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Node (used only for Supabase CLI locally)
+node_modules/
+package-lock.json
