@@ -53,7 +53,6 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   @override
   Widget build(BuildContext context) {
     final chat = ref.watch(chatProvider);
-    final theme = Theme.of(context);
 
     return Scaffold(
       appBar: AppBar(
