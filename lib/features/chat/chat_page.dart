@@ -1,3 +1,4 @@
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:drivex/core/constants/app_spacing.dart';
@@ -88,22 +89,25 @@ class _ChatPageState extends ConsumerState<ChatPage> {
           ),
 
           if (chat.messages.length <= 2)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: _suggestions
-                      .map(
-                        (s) => Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: ActionChip(
-                            label: Text(s),
-                            onPressed: () => _send(s),
+            FadeIn(
+              duration: const Duration(milliseconds: 400),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: _suggestions
+                        .map(
+                          (s) => Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: ActionChip(
+                              label: Text(s),
+                              onPressed: () => _send(s),
+                            ),
                           ),
-                        ),
-                      )
-                      .toList(),
+                        )
+                        .toList(),
+                  ),
                 ),
               ),
             ),
@@ -185,7 +189,15 @@ class _MessageBubble extends StatelessWidget {
           ),
         ),
       ),
-    );
+    )
+        .animate()
+        .fadeIn(duration: 250.ms)
+        .slideX(
+          begin: isUser ? 0.15 : -0.15,
+          end: 0,
+          duration: 250.ms,
+          curve: Curves.easeOutCubic,
+        );
   }
 }
 
