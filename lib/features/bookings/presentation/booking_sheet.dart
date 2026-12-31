@@ -139,7 +139,6 @@ class _BookingSheetState extends ConsumerState<BookingSheet> {
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
-
               Text('Dates', style: theme.textTheme.titleMedium),
               const SizedBox(height: 8),
               OutlinedButton.icon(
@@ -154,7 +153,6 @@ class _BookingSheetState extends ConsumerState<BookingSheet> {
                 ),
                 onPressed: _pickDates,
               ),
-
               const SizedBox(height: AppSpacing.md),
               Text('Pickup location', style: theme.textTheme.titleMedium),
               const SizedBox(height: 8),
@@ -174,7 +172,6 @@ class _BookingSheetState extends ConsumerState<BookingSheet> {
                   );
                 }).toList(),
               ),
-
               if (_error != null) ...[
                 const SizedBox(height: AppSpacing.md),
                 Text(
@@ -182,7 +179,6 @@ class _BookingSheetState extends ConsumerState<BookingSheet> {
                   style: TextStyle(color: theme.colorScheme.error),
                 ),
               ],
-
               const SizedBox(height: AppSpacing.lg),
               Container(
                 padding: const EdgeInsets.all(AppSpacing.md),
@@ -208,7 +204,6 @@ class _BookingSheetState extends ConsumerState<BookingSheet> {
                   ],
                 ),
               ),
-
               const SizedBox(height: AppSpacing.lg),
               AppButton(
                 label: 'Confirm booking',
