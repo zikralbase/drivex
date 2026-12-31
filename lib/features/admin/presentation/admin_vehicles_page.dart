@@ -43,21 +43,24 @@ class AdminVehiclesPage extends ConsumerWidget {
           return ListView.separated(
             padding: const EdgeInsets.all(AppSpacing.md),
             itemCount: vehicles.length,
-            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+            separatorBuilder: (context, index) =>
+                const SizedBox(height: AppSpacing.sm),
             itemBuilder: (context, index) {
               final v = vehicles[index];
               return Card(
                 child: ListTile(
                   leading: CircleAvatar(
-                    backgroundImage:
-                        v.primaryImage != null ? NetworkImage(v.primaryImage!) : null,
+                    backgroundImage: v.primaryImage != null
+                        ? NetworkImage(v.primaryImage!)
+                        : null,
                     child: v.primaryImage == null
                         ? const Icon(Icons.directions_car)
                         : null,
                   ),
                   title: Text(v.displayName),
                   subtitle: Text(
-                      '\$${v.pricePerDay.toStringAsFixed(0)}/day • ${v.type} • ${v.isActive ? 'Active' : 'Hidden'}'),
+                    '\$${v.pricePerDay.toStringAsFixed(0)}/day • ${v.type} • ${v.isActive ? 'Active' : 'Hidden'}',
+                  ),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -73,7 +76,8 @@ class AdminVehiclesPage extends ConsumerWidget {
                             builder: (ctx) => AlertDialog(
                               title: const Text('Delete vehicle?'),
                               content: const Text(
-                                  'This will permanently delete the vehicle and its bookings.'),
+                                'This will permanently delete the vehicle and its bookings.',
+                              ),
                               actions: [
                                 TextButton(
                                   onPressed: () => Navigator.pop(ctx, false),
@@ -182,7 +186,7 @@ class _VehicleFormState extends ConsumerState<_VehicleForm> {
     if (picked == null) return;
     setState(() => _uploading = true);
     try {
-      final bytes = await picked.readAsBytes();
+      final Uint8List bytes = await picked.readAsBytes();
       final url = await AdminRepository.uploadVehicleImage(
         bytes,
         picked.name,
@@ -310,7 +314,7 @@ class _VehicleFormState extends ConsumerState<_VehicleForm> {
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 DropdownButtonFormField<String>(
-                  value: _type,
+                  initialValue: _type,
                   decoration: const InputDecoration(labelText: 'Type'),
                   items: const [
                     DropdownMenuItem(value: 'sedan', child: Text('sedan')),
@@ -330,7 +334,7 @@ class _VehicleFormState extends ConsumerState<_VehicleForm> {
                   children: [
                     Expanded(
                       child: DropdownButtonFormField<String>(
-                        value: _fuel,
+                        initialValue: _fuel,
                         decoration: const InputDecoration(labelText: 'Fuel'),
                         items: const [
                           DropdownMenuItem(
@@ -348,7 +352,7 @@ class _VehicleFormState extends ConsumerState<_VehicleForm> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: DropdownButtonFormField<String>(
-                        value: _transmission,
+                        initialValue: _transmission,
                         decoration:
                             const InputDecoration(labelText: 'Transmission'),
                         items: const [
@@ -379,8 +383,10 @@ class _VehicleFormState extends ConsumerState<_VehicleForm> {
                 const SizedBox(height: AppSpacing.md),
                 Row(
                   children: [
-                    Text('Images (${_images.length})',
-                        style: Theme.of(context).textTheme.titleMedium),
+                    Text(
+                      'Images (${_images.length})',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
                     const Spacer(),
                     OutlinedButton.icon(
                       icon: _uploading
@@ -395,14 +401,16 @@ class _VehicleFormState extends ConsumerState<_VehicleForm> {
                     ),
                   ],
                 ),
-                if (_images.isNotEmpty)
+                if (_images.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.sm),
                   SizedBox(
                     height: 80,
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       itemCount: _images.length,
-                      separatorBuilder: (_, _) => const SizedBox(width: 8),
-                      itemBuilder: (_, i) => Stack(
+                      separatorBuilder: (context, index) =>
+                          const SizedBox(width: 8),
+                      itemBuilder: (context, i) => Stack(
                         children: [
                           ClipRRect(
                             borderRadius: BorderRadius.circular(8),
@@ -411,6 +419,63 @@ class _VehicleFormState extends ConsumerState<_VehicleForm> {
                               width: 100,
                               height: 80,
                               fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) =>
+                                  Container(
+                                width: 100,
+                                height: 80,
+                                color: Colors.grey.shade300,
+                                child: const Icon(Icons.directions_car),
+                              ),
                             ),
                           ),
                           Positioned(
+                            top: 2,
+                            right: 2,
+                            child: GestureDetector(
+                              onTap: () {
+                                setState(() {
+                                  _images.removeAt(i);
+                                });
+                              },
+                              child: Container(
+                                decoration: const BoxDecoration(
+                                  color: Colors.black54,
+                                  shape: BoxShape.circle,
+                                ),
+                                padding: const EdgeInsets.all(4),
+                                child: const Icon(
+                                  Icons.close,
+                                  size: 14,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: AppSpacing.md),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Active (visible to customers)'),
+                  value: _isActive,
+                  onChanged: (v) => setState(() => _isActive = v),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                AppButton(
+                  label: widget.vehicle == null
+                      ? 'Add vehicle'
+                      : 'Save changes',
+                  isLoading: _saving,
+                  onPressed: _save,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
