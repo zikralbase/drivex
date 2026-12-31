@@ -5,6 +5,7 @@ import 'package:drivex/core/constants/app_spacing.dart';
 import 'package:drivex/core/theme/app_colors.dart';
 import 'package:drivex/core/widgets/empty_state.dart';
 import 'package:drivex/core/widgets/skeletons.dart';
+import 'package:drivex/core/widgets/staggered_item.dart';
 import 'package:drivex/features/bookings/data/booking.dart';
 import 'package:drivex/features/bookings/data/bookings_repository.dart';
 import 'package:drivex/features/bookings/providers/bookings_providers.dart';
@@ -22,7 +23,8 @@ class BookingsPage extends ConsumerWidget {
         loading: () => ListView.separated(
           padding: const EdgeInsets.all(AppSpacing.md),
           itemCount: 4,
-          separatorBuilder: (context, index) => const SizedBox(height: AppSpacing.md),
+          separatorBuilder: (context, index) =>
+              const SizedBox(height: AppSpacing.md),
           itemBuilder: (context, index) => const SizedBox(
             height: 140,
             child: VehicleCardSkeleton(),
@@ -50,8 +52,10 @@ class BookingsPage extends ConsumerWidget {
               itemCount: bookings.length,
               separatorBuilder: (context, index) =>
                   const SizedBox(height: AppSpacing.md),
-              itemBuilder: (context, index) =>
-                  _BookingCard(booking: bookings[index]),
+              itemBuilder: (context, index) => StaggeredItem(
+                index: index,
+                child: _BookingCard(booking: bookings[index]),
+              ),
             ),
           );
         },
