@@ -5,7 +5,6 @@ import 'package:drivex/core/theme/app_colors.dart';
 import 'package:drivex/core/widgets/empty_state.dart';
 import 'package:drivex/features/admin/data/admin_repository.dart';
 import 'package:drivex/features/admin/providers/admin_providers.dart';
-import 'package:drivex/features/bookings/data/booking.dart';
 
 class AdminBookingsPage extends ConsumerWidget {
   const AdminBookingsPage({super.key});
@@ -59,9 +58,6 @@ class AdminBookingsPage extends ConsumerWidget {
                       ),
                       Text('Pickup: ${b.pickupLocation}'),
                       Text('Total: \$${b.totalPrice.toStringAsFixed(2)}'),
-                      Text(
-                        'Payment: ${b.paymentStatus}${b.paymentMethod != null ? ' (${b.paymentMethod})' : ''}',
-                      ),
                       const SizedBox(height: 12),
                       if (b.status == 'pending') ...[
                         Row(
@@ -147,13 +143,17 @@ class _StatusBadge extends StatelessWidget {
     switch (status) {
       case 'approved':
         color = AppColors.success;
+        break;
       case 'pending':
         color = AppColors.warning;
+        break;
       case 'completed':
         color = AppColors.secondary;
+        break;
       case 'rejected':
       case 'cancelled':
         color = AppColors.error;
+        break;
       default:
         color = AppColors.primary;
     }
