@@ -1,3 +1,4 @@
+import 'package:animate_do/animate_do.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -5,6 +6,7 @@ import 'package:drivex/core/constants/app_spacing.dart';
 import 'package:drivex/core/router/app_routes.dart';
 import 'package:drivex/core/theme/app_colors.dart';
 import 'package:drivex/core/widgets/skeletons.dart';
+import 'package:drivex/core/widgets/staggered_item.dart';
 import 'package:drivex/features/vehicles/presentation/widgets/vehicle_card.dart';
 import 'package:drivex/features/vehicles/providers/vehicle_providers.dart';
 
@@ -21,10 +23,19 @@ class HomePage extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.md),
           children: [
-            Text('Welcome back 👋', style: theme.textTheme.bodyMedium),
+            FadeInDown(
+              duration: const Duration(milliseconds: 400),
+              child: Text('Welcome back 👋', style: theme.textTheme.bodyMedium),
+            ),
             const SizedBox(height: 4),
-            Text('Find your next ride 🚗',
-                style: theme.textTheme.headlineMedium),
+            FadeInDown(
+              duration: const Duration(milliseconds: 450),
+              delay: const Duration(milliseconds: 80),
+              child: Text(
+                'Find your next ride 🚗',
+                style: theme.textTheme.headlineMedium,
+              ),
+            ),
             const SizedBox(height: AppSpacing.lg),
 
             Card(
@@ -98,9 +109,12 @@ class HomePage extends ConsumerWidget {
                     itemCount: vehicles.length,
                     separatorBuilder: (context, index) =>
                         const SizedBox(width: 12),
-                    itemBuilder: (context, index) => SizedBox(
-                      width: 220,
-                      child: VehicleCard(vehicle: vehicles[index]),
+                    itemBuilder: (context, index) => StaggeredItem(
+                      index: index,
+                      child: SizedBox(
+                        width: 220,
+                        child: VehicleCard(vehicle: vehicles[index]),
+                      ),
                     ),
                   ),
                 );
