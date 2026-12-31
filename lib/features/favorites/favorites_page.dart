@@ -1,3 +1,4 @@
+import 'package:drivex/core/widgets/staggered_item.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:drivex/core/constants/app_spacing.dart';
@@ -44,8 +45,10 @@ class FavoritesPage extends ConsumerWidget {
               crossAxisSpacing: AppSpacing.md,
               childAspectRatio: 0.78,
             ),
-            itemBuilder: (context, index) =>
-                VehicleCard(vehicle: vehicles[index]),
+                        itemBuilder: (context, index) => StaggeredItem(
+              index: index,
+              child: VehicleCard(vehicle: vehicles[index]),
+            ),
           );
         },
       ),
