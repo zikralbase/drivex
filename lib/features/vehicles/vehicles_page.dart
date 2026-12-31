@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:drivex/core/constants/app_spacing.dart';
 import 'package:drivex/core/widgets/empty_state.dart';
 import 'package:drivex/core/widgets/skeletons.dart';
+import 'package:drivex/core/widgets/staggered_item.dart';
 import 'package:drivex/features/vehicles/presentation/widgets/filter_sheet.dart';
 import 'package:drivex/features/vehicles/presentation/widgets/vehicle_card.dart';
 import 'package:drivex/features/vehicles/providers/vehicle_providers.dart';
@@ -192,7 +193,10 @@ class _VehiclesPageState extends ConsumerState<VehiclesPage> {
                   ),
                   itemBuilder: (context, index) {
                     final v = vehicles[index];
-                    return VehicleCard(vehicle: v);
+                    return StaggeredItem(
+                      index: index,
+                      child: VehicleCard(vehicle: v),
+                    );
                   },
                 );
               },
