@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:drivex/features/bookings/data/booking.dart';
 import 'package:drivex/features/vehicles/data/vehicle.dart';
@@ -69,7 +70,6 @@ class AdminRepository {
   static Future<void> updateBookingStatus(String bookingId, String status) async {
     final update = <String, dynamic>{'status': status};
     if (status == 'cancelled') {
-      // refund if paid
       final row = await _client
           .from('bookings')
           .select('payment_status')
@@ -82,7 +82,6 @@ class AdminRepository {
     await _client.from('bookings').update(update).eq('id', bookingId);
   }
 
-  // Vehicle CRUD
   static Future<void> addVehicle(Map<String, dynamic> data) async {
     await _client.from('vehicles').insert(data);
   }
@@ -105,7 +104,8 @@ class AdminRepository {
         .toList();
   }
 
-  static Future<String> uploadVehicleImage(Uint8List bytes, String fileName) async {
+  static Future<String> uploadVehicleImage(
+      Uint8List bytes, String fileName) async {
     final path = 'vehicles/${DateTime.now().millisecondsSinceEpoch}_$fileName';
     await _client.storage.from('vehicle-images').uploadBinary(path, bytes);
     return _client.storage.from('vehicle-images').getPublicUrl(path);
