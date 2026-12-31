@@ -1,20 +1,24 @@
-import 'package:drivex/features/vehicles/presentation/vehicle_details_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:drivex/core/router/app_routes.dart';
 import 'package:drivex/core/router/app_shell.dart';
+import 'package:drivex/features/admin/presentation/admin_bookings_page.dart';
+import 'package:drivex/features/admin/presentation/admin_dashboard_page.dart';
+import 'package:drivex/features/admin/presentation/admin_shell.dart';
+import 'package:drivex/features/admin/presentation/admin_vehicles_page.dart';
 import 'package:drivex/features/auth/data/auth_service.dart';
 import 'package:drivex/features/auth/presentation/forgot_password_page.dart';
 import 'package:drivex/features/auth/presentation/login_page.dart';
 import 'package:drivex/features/auth/presentation/signup_page.dart';
-import 'package:drivex/features/home/home_page.dart';
-import 'package:drivex/features/vehicles/vehicles_page.dart';
 import 'package:drivex/features/bookings/bookings_page.dart';
-import 'package:drivex/features/favorites/favorites_page.dart';
 import 'package:drivex/features/chat/chat_page.dart';
+import 'package:drivex/features/favorites/favorites_page.dart';
+import 'package:drivex/features/home/home_page.dart';
 import 'package:drivex/features/profile/profile_page.dart';
 import 'package:drivex/features/splash/splash_page.dart';
+import 'package:drivex/features/vehicles/presentation/vehicle_details_page.dart';
+import 'package:drivex/features/vehicles/vehicles_page.dart';
 
 GoRouter? _router;
 
@@ -29,6 +33,7 @@ GoRouter get appRouter {
           location == AppRoutes.signup ||
           location == AppRoutes.forgotPassword;
       final isSplash = location == AppRoutes.splash;
+      final isAdminRoute = location.startsWith('/admin');
 
       // Still on splash - let the splash page handle its own navigation
       if (isSplash) return null;
@@ -36,13 +41,30 @@ GoRouter get appRouter {
       // Not logged in and not on an auth page -> go to login
       if (!loggedIn && !isAuthRoute) return AppRoutes.login;
 
-      // Logged in and on an auth page -> go home
-      if (loggedIn && isAuthRoute) return AppRoutes.home;
+      // Logged in and on an auth page -> go to role-appropriate home
+      if (loggedIn && isAuthRoute) {
+        final role = await AuthService.currentRole();
+        return role == 'admin' ? AppRoutes.adminDashboard : AppRoutes.home;
+      }
+
+      // Admin route guard: only admins can access /admin/*
+      if (isAdminRoute) {
+        if (!loggedIn) return AppRoutes.login;
+        final role = await AuthService.currentRole();
+        if (role != 'admin') return AppRoutes.home;
+      }
+
+      // If logged in as admin and trying to view customer home, send to admin dashboard
+      if (loggedIn && location == AppRoutes.home) {
+        final role = await AuthService.currentRole();
+        if (role == 'admin') return AppRoutes.adminDashboard;
+      }
 
       return null;
     },
     refreshListenable: _AuthRefreshNotifier(),
     routes: [
+      // ── Auth ────────────────────────────────────────────────
       GoRoute(
         path: AppRoutes.splash,
         builder: (context, state) => const SplashPage(),
@@ -59,15 +81,18 @@ GoRouter get appRouter {
         path: AppRoutes.forgotPassword,
         builder: (context, state) => const ForgotPasswordPage(),
       ),
+
+      // ── Vehicle details (full screen, outside shell) ─────────
       GoRoute(
-      path: '${AppRoutes.vehicles}/:id',
-      builder: (context, state) =>
-          VehicleDetailsPage(vehicleId: state.pathParameters['id']!),
+        path: '${AppRoutes.vehicles}/:id',
+        builder: (context, state) =>
+            VehicleDetailsPage(vehicleId: state.pathParameters['id']!),
       ),
-       StatefulShellRoute.indexedStack(
+
+      // ── Customer shell (6 tabs) ──────────────────────────────
+      StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             AppShell(navigationShell: navigationShell),
-            
         branches: [
           StatefulShellBranch(routes: [
             GoRoute(
@@ -76,11 +101,11 @@ GoRouter get appRouter {
             ),
           ]),
           StatefulShellBranch(routes: [
-          GoRoute(
-            path: AppRoutes.vehicles,
-            builder: (context, state) => const VehiclesPage(),
-          ),
-        ]),
+            GoRoute(
+              path: AppRoutes.vehicles,
+              builder: (context, state) => const VehiclesPage(),
+            ),
+          ]),
           StatefulShellBranch(routes: [
             GoRoute(
               path: AppRoutes.bookings,
@@ -103,6 +128,32 @@ GoRouter get appRouter {
             GoRoute(
               path: AppRoutes.profile,
               builder: (context, state) => const ProfilePage(),
+            ),
+          ]),
+        ],
+      ),
+
+      // ── Admin shell (3 tabs) ─────────────────────────────────
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) =>
+            AdminShell(navigationShell: navigationShell),
+        branches: [
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: AppRoutes.adminDashboard,
+              builder: (context, state) => const AdminDashboardPage(),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: AppRoutes.adminVehicles,
+              builder: (context, state) => const AdminVehiclesPage(),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: AppRoutes.adminBookings,
+              builder: (context, state) => const AdminBookingsPage(),
             ),
           ]),
         ],
