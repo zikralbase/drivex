@@ -1,3 +1,4 @@
+import 'package:drivex/features/reviews/presentation/widgets/reviews_section.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -283,6 +284,17 @@ class _InfoColumn extends StatelessWidget {
             ),
           ],
         ),
+
+        Text(
+          vehicle.description ?? 'No description provided for this vehicle.',
+          style: theme.textTheme.bodyLarge,
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        ReviewsSection(vehicleId: vehicle.id),
+        const SizedBox(height: AppSpacing.xl),
+
+
+        
         const SizedBox(height: AppSpacing.lg),
         Text('Specifications', style: theme.textTheme.titleLarge),
         const SizedBox(height: AppSpacing.sm),
