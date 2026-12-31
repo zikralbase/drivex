@@ -7,6 +7,8 @@ import 'package:drivex/core/router/app_routes.dart';
 import 'package:drivex/core/theme/app_colors.dart';
 import 'package:drivex/features/favorites/data/favorites_repository.dart';
 import 'package:drivex/features/favorites/providers/favorites_providers.dart';
+import 'package:drivex/features/reviews/presentation/widgets/star_rating.dart';
+import 'package:drivex/features/reviews/providers/reviews_providers.dart';
 import 'package:drivex/features/vehicles/data/vehicle.dart';
 
 class VehicleCard extends ConsumerStatefulWidget {
@@ -40,6 +42,9 @@ class _VehicleCardState extends ConsumerState<VehicleCard> {
 
     final favoriteIds = ref.watch(favoriteIdsProvider).value ?? <String>{};
     final isFavorite = favoriteIds.contains(vehicle.id);
+
+    final summaries = ref.watch(allReviewSummariesProvider).value ?? {};
+    final summary = summaries[vehicle.id];
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -143,6 +148,19 @@ class _VehicleCardState extends ConsumerState<VehicleCard> {
                     '${vehicle.modelYear ?? '—'} • ${vehicle.seats} seats',
                     style: theme.textTheme.bodyMedium,
                   ),
+                  if (summary != null && summary.count > 0) ...[
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        StarRating(rating: summary.average, size: 13),
+                        const SizedBox(width: 4),
+                        Text(
+                          '${summary.average.toStringAsFixed(1)} (${summary.count})',
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ],
                   const SizedBox(height: AppSpacing.sm),
                   Wrap(
                     spacing: 6,
