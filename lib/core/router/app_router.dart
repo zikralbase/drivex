@@ -20,6 +20,32 @@ import 'package:drivex/features/splash/splash_page.dart';
 import 'package:drivex/features/vehicles/presentation/vehicle_details_page.dart';
 import 'package:drivex/features/vehicles/vehicles_page.dart';
 
+/// Smooth fade + slide-up page transition used on pushed routes.
+CustomTransitionPage<T> _fadeUpPage<T>({
+  required LocalKey key,
+  required Widget child,
+}) {
+  return CustomTransitionPage<T>(
+    key: key,
+    child: child,
+    transitionDuration: const Duration(milliseconds: 280),
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      final curve =
+          CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
+      return FadeTransition(
+        opacity: curve,
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, 0.04),
+            end: Offset.zero,
+          ).animate(curve),
+          child: child,
+        ),
+      );
+    },
+  );
+}
+
 GoRouter? _router;
 
 /// Lazily-built router so Supabase is initialized (in main) before this is created.
@@ -67,26 +93,42 @@ GoRouter get appRouter {
       // ── Auth ────────────────────────────────────────────────
       GoRoute(
         path: AppRoutes.splash,
-        builder: (context, state) => const SplashPage(),
+        pageBuilder: (context, state) => _fadeUpPage(
+          key: state.pageKey,
+          child: const SplashPage(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.login,
-        builder: (context, state) => const LoginPage(),
+        pageBuilder: (context, state) => _fadeUpPage(
+          key: state.pageKey,
+          child: const LoginPage(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.signup,
-        builder: (context, state) => const SignupPage(),
+        pageBuilder: (context, state) => _fadeUpPage(
+          key: state.pageKey,
+          child: const SignupPage(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.forgotPassword,
-        builder: (context, state) => const ForgotPasswordPage(),
+        pageBuilder: (context, state) => _fadeUpPage(
+          key: state.pageKey,
+          child: const ForgotPasswordPage(),
+        ),
       ),
 
       // ── Vehicle details (full screen, outside shell) ─────────
       GoRoute(
         path: '${AppRoutes.vehicles}/:id',
-        builder: (context, state) =>
-            VehicleDetailsPage(vehicleId: state.pathParameters['id']!),
+        pageBuilder: (context, state) => _fadeUpPage(
+          key: state.pageKey,
+          child: VehicleDetailsPage(
+            vehicleId: state.pathParameters['id']!,
+          ),
+        ),
       ),
 
       // ── Customer shell (6 tabs) ──────────────────────────────
