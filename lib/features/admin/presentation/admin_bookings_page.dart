@@ -5,6 +5,8 @@ import 'package:drivex/core/theme/app_colors.dart';
 import 'package:drivex/core/widgets/empty_state.dart';
 import 'package:drivex/features/admin/data/admin_repository.dart';
 import 'package:drivex/features/admin/providers/admin_providers.dart';
+import 'package:drivex/features/bookings/data/booking.dart';
+import 'package:drivex/features/bookings/data/bookings_repository.dart';
 
 class AdminBookingsPage extends ConsumerWidget {
   const AdminBookingsPage({super.key});
@@ -30,7 +32,8 @@ class AdminBookingsPage extends ConsumerWidget {
           return ListView.separated(
             padding: const EdgeInsets.all(AppSpacing.md),
             itemCount: bookings.length,
-            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
+            separatorBuilder: (context, index) =>
+                const SizedBox(height: AppSpacing.md),
             itemBuilder: (context, index) {
               final b = bookings[index];
               return Card(
@@ -58,6 +61,21 @@ class AdminBookingsPage extends ConsumerWidget {
                       ),
                       Text('Pickup: ${b.pickupLocation}'),
                       Text('Total: \$${b.totalPrice.toStringAsFixed(2)}'),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          _PaymentBadge(status: b.paymentStatus),
+                          if (b.paymentMethod != null) ...[
+                            const SizedBox(width: 8),
+                            Text(
+                              b.paymentMethod == 'cash_on_pickup'
+                                  ? 'Cash on pickup'
+                                  : 'Card (in-app)',
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                          ],
+                        ],
+                      ),
                       const SizedBox(height: 12),
                       if (b.status == 'pending') ...[
                         Row(
@@ -90,6 +108,24 @@ class AdminBookingsPage extends ConsumerWidget {
                           ],
                         ),
                       ] else if (b.status == 'approved') ...[
+                        if (!b.isPaid) ...[
+                          SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton.icon(
+                              icon: const Icon(Icons.payments_outlined),
+                              label: const Text('Mark paid 💵'),
+                              onPressed: () async {
+                                final method =
+                                    b.paymentMethod ?? 'cash_on_pickup';
+                                await BookingsRepository.markAsPaid(
+                                    b.id, method);
+                                ref.invalidate(adminBookingsProvider);
+                                ref.invalidate(adminStatsProvider);
+                              },
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                        ],
                         Row(
                           children: [
                             Expanded(
@@ -118,6 +154,21 @@ class AdminBookingsPage extends ConsumerWidget {
                               ),
                             ),
                           ],
+                        ),
+                      ] else if (b.status == 'completed' && !b.isPaid) ...[
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton.icon(
+                            icon: const Icon(Icons.payments_outlined),
+                            label: const Text('Mark paid 💵'),
+                            onPressed: () async {
+                              final method =
+                                  b.paymentMethod ?? 'cash_on_pickup';
+                              await BookingsRepository.markAsPaid(b.id, method);
+                              ref.invalidate(adminBookingsProvider);
+                              ref.invalidate(adminStatsProvider);
+                            },
+                          ),
                         ),
                       ],
                     ],
@@ -166,6 +217,43 @@ class _StatusBadge extends StatelessWidget {
       child: Text(
         status[0].toUpperCase() + status.substring(1),
         style: TextStyle(color: color, fontWeight: FontWeight.w600),
+      ),
+    );
+  }
+}
+
+class _PaymentBadge extends StatelessWidget {
+  const _PaymentBadge({required this.status});
+
+  final String status;
+
+  @override
+  Widget build(BuildContext context) {
+    Color color;
+    String label;
+    switch (status) {
+      case 'paid':
+        color = AppColors.success;
+        label = 'Paid ✅';
+        break;
+      case 'refunded':
+        color = AppColors.secondary;
+        label = 'Refunded ↩️';
+        break;
+      default:
+        color = AppColors.warning;
+        label = 'Unpaid';
+    }
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.15),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+            color: color, fontWeight: FontWeight.w600, fontSize: 12),
       ),
     );
   }

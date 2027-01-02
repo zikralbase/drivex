@@ -20,6 +20,7 @@ class _BookingSheetState extends ConsumerState<BookingSheet> {
   DateTime? _start;
   DateTime? _end;
   String? _pickup;
+  String _paymentMethod = 'cash_on_pickup';
   bool _checking = false;
   String? _error;
 
@@ -80,6 +81,7 @@ class _BookingSheetState extends ConsumerState<BookingSheet> {
         end: _end!,
         pickupLocation: _pickup!,
         totalPrice: _total,
+        paymentMethod: _paymentMethod,
       );
       ref.invalidate(myBookingsProvider);
       if (mounted) {
@@ -171,6 +173,38 @@ class _BookingSheetState extends ConsumerState<BookingSheet> {
                     },
                   );
                 }).toList(),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text('Payment method', style: theme.textTheme.titleMedium),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  ChoiceChip(
+                    label: const Text('💵 Cash on pickup'),
+                    selected: _paymentMethod == 'cash_on_pickup',
+                    onSelected: (_) {
+                      setState(() => _paymentMethod = 'cash_on_pickup');
+                    },
+                  ),
+                  ChoiceChip(
+                    label: const Text('💳 Card (simulated)'),
+                    selected: _paymentMethod == 'card',
+                    onSelected: (_) {
+                      setState(() => _paymentMethod = 'card');
+                    },
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                _paymentMethod == 'cash_on_pickup'
+                    ? 'Pay at the desk when you collect the car.'
+                    : 'Pay in-app once the admin approves your booking.',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.textTheme.bodyMedium?.color,
+                ),
               ),
               if (_error != null) ...[
                 const SizedBox(height: AppSpacing.md),

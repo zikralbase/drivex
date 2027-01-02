@@ -85,8 +85,30 @@ class _BookingCard extends ConsumerWidget {
     }
   }
 
+  Color _paymentColor() {
+    switch (booking.paymentStatus) {
+      case 'paid':
+        return AppColors.success;
+      case 'refunded':
+        return AppColors.secondary;
+      default:
+        return AppColors.warning;
+    }
+  }
+
   String _statusLabel() {
     return booking.status[0].toUpperCase() + booking.status.substring(1);
+  }
+
+  String _paymentLabel() {
+    switch (booking.paymentStatus) {
+      case 'paid':
+        return 'Paid ✅';
+      case 'refunded':
+        return 'Refunded ↩️';
+      default:
+        return 'Unpaid';
+    }
   }
 
   String _formatDate(DateTime d) {
@@ -98,6 +120,9 @@ class _BookingCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final canCancel =
         booking.status == 'pending' || booking.status == 'approved';
+    final canPayOnline = booking.status == 'approved' &&
+        !booking.isPaid &&
+        booking.paymentMethod == 'card';
 
     return Card(
       child: Padding(
@@ -164,6 +189,21 @@ class _BookingCard extends ConsumerWidget {
                           ),
                         ),
                       ),
+                      const SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: _paymentColor().withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          _paymentLabel(),
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            color: _paymentColor(),
+                          ),
+                        ),
+                      ),
                       const Spacer(),
                       Text(
                         '\$${booking.totalPrice.toStringAsFixed(0)}',
@@ -174,8 +214,30 @@ class _BookingCard extends ConsumerWidget {
                       ),
                     ],
                   ),
-                  if (canCancel) ...[
+                  if (canPayOnline) ...[
                     const SizedBox(height: 8),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: ElevatedButton.icon(
+                        icon: const Icon(Icons.payments_outlined, size: 18),
+                        label: const Text('Pay now 💳'),
+                        onPressed: () async {
+                          await BookingsRepository.markAsPaid(
+                              booking.id, 'card');
+                          ref.invalidate(myBookingsProvider);
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Payment completed 💳✅'),
+                              ),
+                            );
+                          }
+                        },
+                      ),
+                    ),
+                  ],
+                  if (canCancel) ...[
+                    const SizedBox(height: 4),
                     Align(
                       alignment: Alignment.centerRight,
                       child: TextButton.icon(

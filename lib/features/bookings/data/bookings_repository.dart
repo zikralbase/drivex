@@ -33,6 +33,7 @@ class BookingsRepository {
     required DateTime end,
     required String pickupLocation,
     required double totalPrice,
+    String paymentMethod = 'cash_on_pickup',
   }) async {
     final uid = _userId;
     if (uid == null) {
@@ -58,6 +59,7 @@ class BookingsRepository {
           'pickup_location': pickupLocation,
           'total_price': totalPrice,
           'status': 'pending',
+          'payment_method': paymentMethod,
         })
         .select('id')
         .single();
@@ -86,5 +88,21 @@ class BookingsRepository {
         .from('bookings')
         .update({'status': 'cancelled'})
         .eq('id', bookingId);
+  }
+
+  /// Marks a booking as paid (simulated payment).
+  static Future<void> markAsPaid(String bookingId, String method) async {
+    await _client.from('bookings').update({
+      'payment_status': 'paid',
+      'payment_method': method,
+      'paid_at': DateTime.now().toUtc().toIso8601String(),
+    }).eq('id', bookingId);
+  }
+
+  /// Updates payment method choice (before payment).
+  static Future<void> setPaymentMethod(String bookingId, String method) async {
+    await _client.from('bookings').update({
+      'payment_method': method,
+    }).eq('id', bookingId);
   }
 }
