@@ -5,7 +5,6 @@ import 'package:drivex/core/theme/app_colors.dart';
 import 'package:drivex/core/widgets/empty_state.dart';
 import 'package:drivex/features/admin/data/admin_repository.dart';
 import 'package:drivex/features/admin/providers/admin_providers.dart';
-import 'package:drivex/features/bookings/data/booking.dart';
 import 'package:drivex/features/bookings/data/bookings_repository.dart';
 
 class AdminBookingsPage extends ConsumerWidget {

@@ -9,6 +9,9 @@ class Booking {
     required this.pickupLocation,
     required this.totalPrice,
     required this.status,
+    required this.paymentStatus,
+    this.paymentMethod,
+    this.paidAt,
     required this.createdAt,
     this.vehicleName,
     this.vehicleBrand,
@@ -23,9 +26,11 @@ class Booking {
   final String pickupLocation;
   final double totalPrice;
   final String status;
+  final String paymentStatus;
+  final String? paymentMethod;
+  final DateTime? paidAt;
   final DateTime createdAt;
 
-  // Joined vehicle info (from a relational select)
   final String? vehicleName;
   final String? vehicleBrand;
   final String? vehicleImage;
@@ -34,6 +39,8 @@ class Booking {
 
   String get displayVehicle =>
       '${vehicleBrand ?? ''} ${vehicleName ?? ''}'.trim();
+
+  bool get isPaid => paymentStatus == 'paid';
 
   factory Booking.fromJson(Map<String, dynamic> json) {
     final vehicle = json['vehicles'] as Map<String, dynamic>?;
@@ -46,6 +53,11 @@ class Booking {
       pickupLocation: json['pickup_location'] as String,
       totalPrice: (json['total_price'] as num).toDouble(),
       status: json['status'] as String,
+      paymentStatus: json['payment_status'] as String? ?? 'unpaid',
+      paymentMethod: json['payment_method'] as String?,
+      paidAt: json['paid_at'] != null
+          ? DateTime.parse(json['paid_at'] as String)
+          : null,
       createdAt: DateTime.parse(json['created_at'] as String),
       vehicleName: vehicle?['name'] as String?,
       vehicleBrand: vehicle?['brand'] as String?,
